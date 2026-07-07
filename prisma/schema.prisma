@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  INVESTMENT
+  CASH
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+enum AssetType {
+  REAL_ESTATE
+  VEHICLE
+  INVESTMENT
+  BUSINESS
+  OTHER
+}
+
+enum DebtStatus {
+  ACTIVE
+  PAID
+  RENEGOTIATING
+}
+
+enum RecurrenceFrequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+model Account {
+  id           String        @id @default(cuid())
+  name         String
+  type         AccountType
+  institution  String?
+  openingBalance Decimal    @db.Decimal(14, 2)
+  openingBalanceDate DateTime @default(now())
+  currentBalance Decimal    @db.Decimal(14, 2)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+  recurringEntries RecurringEntry[]
+}
+
+model CreditCard {
+  id            String   @id @default(cuid())
+  name          String
+  issuer        String
+  limitAmount   Decimal  @db.Decimal(14, 2)
+  closingDay    Int
+  dueDay        Int
+  currentBalance Decimal @db.Decimal(14, 2)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  transactions  Transaction[]
+  recurringEntries RecurringEntry[]
+}
+
+model Category {
+  id           String        @id @default(cuid())
+  group        String        @default("Geral")
+  name         String
+  type         CategoryType
+  color        String
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+  recurringEntries RecurringEntry[]
+}
+
+model CategoryGroup {
+  id        String       @id @default(cuid())
+  name      String
+  type      CategoryType
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([name, type])
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  description String
+  type        TransactionType
+  amount      Decimal         @db.Decimal(14, 2)
+  amortizationAmount Decimal? @db.Decimal(14, 2)
+  interestAmount Decimal?     @db.Decimal(14, 2)
+  insuranceAmount Decimal?    @db.Decimal(14, 2)
+  feeAmount Decimal?          @db.Decimal(14, 2)
+  monetaryCorrectionAmount Decimal? @db.Decimal(14, 2)
+  monetaryCorrectionIndex String?
+  dueDate     DateTime
+  competenceDate DateTime
+  paidAt      DateTime?
+  notes       String?
+  accountId   String?
+  categoryId  String?
+  creditCardId String?
+  debtId      String?
+  installmentGroupId String?
+  installmentNumber Int?
+  totalInstallments Int?
+  account     Account?        @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  category    Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  creditCard  CreditCard?     @relation(fields: [creditCardId], references: [id], onDelete: SetNull)
+  debt        Debt?           @relation(fields: [debtId], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([dueDate])
+  @@index([competenceDate])
+  @@index([type])
+  @@index([creditCardId])
+  @@index([debtId])
+  @@index([installmentGroupId])
+}
+
+model RecurringEntry {
+  id            String              @id @default(cuid())
+  description   String
+  type          TransactionType
+  amount        Decimal             @db.Decimal(14, 2)
+  frequency     RecurrenceFrequency @default(MONTHLY)
+  nextDueDate   DateTime
+  active        Boolean             @default(true)
+  notes         String?
+  accountId     String?
+  categoryId    String?
+  creditCardId  String?
+  debtId        String?
+  account       Account?            @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  category      Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  creditCard    CreditCard?         @relation(fields: [creditCardId], references: [id], onDelete: SetNull)
+  debt          Debt?               @relation(fields: [debtId], references: [id], onDelete: SetNull)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([nextDueDate])
+  @@index([active])
+}
+
+model Asset {
+  id            String    @id @default(cuid())
+  name          String
+  type          AssetType
+  acquisitionValue Decimal @db.Decimal(14, 2)
+  currentValue  Decimal   @db.Decimal(14, 2)
+  acquiredAt    DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Debt {
+  id              String     @id @default(cuid())
+  creditor        String
+  description     String
+  financingType   String?
+  originalAmount  Decimal    @db.Decimal(14, 2)
+  outstandingAmount Decimal  @db.Decimal(14, 2)
+  interestRate    Decimal?   @db.Decimal(6, 3)
+  dueDate         DateTime?
+  status          DebtStatus @default(ACTIVE)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  transactions    Transaction[]
+  recurringEntries RecurringEntry[]
+}
