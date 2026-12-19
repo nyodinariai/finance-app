@@ -37,4 +37,18 @@ O arquivo do banco fica em `prisma/dev.db`.
 npm run dev
 ```
 
-Abra `http://localhost:3000`.
+Abra `http://localhost:3101`.
+
+## Servidor com Portainer
+
+No servidor, dentro da pasta `apps`:
+
+```bash
+git clone https://github.com/nyodinariai/finance-app.git
+cd finance-app
+docker compose up -d --build
+```
+
+No Portainer, a mesma stack pode ser criada com o arquivo `docker-compose.yml`. O banco SQLite fica no volume `financeapp_data`.
+
+Com o Tailscale ligado, abra `http://100.108.57.102:3101`.
