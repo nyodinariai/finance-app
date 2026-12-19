@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Info } from "lucide-react";
+import { cn } from "cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function PageHeader({
   eyebrow,
@@ -18,11 +19,11 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="page-header">
-      <div>
-        <div className="eyebrow">{eyebrow}</div>
-        <h1>{title}</h1>
-        {description ? <p>{description}</p> : null}
+    <header className="flex flex-wrap items-start justify-between gap-4">
+      <div className="space-y-1">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{eyebrow}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {action}
     </header>
@@ -43,15 +44,16 @@ export function MetricCard({
   return (
     <Card>
       <CardHeader>
-        <div>
-          <CardDescription>{title}</CardDescription>
-          <div className={tone === "positive" ? "metric-value money-positive" : tone === "negative" ? "metric-value money-negative" : "metric-value"}>
-            {value}
-          </div>
-        </div>
-        {icon ? <Badge>{icon}</Badge> : null}
+        <CardDescription>{title}</CardDescription>
+        <CardTitle className={cn("text-2xl", tone === "positive" && "text-emerald-600", tone === "negative" && "text-destructive")}>
+          {value}
+        </CardTitle>
+        {icon ? (
+          <CardAction>
+            <Badge variant="secondary">{icon}</Badge>
+          </CardAction>
+        ) : null}
       </CardHeader>
-      <CardContent />
     </Card>
   );
 }
@@ -59,7 +61,7 @@ export function MetricCard({
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
     <Alert>
-      <Info size={16} />
+      <Info />
       <AlertDescription>{children}</AlertDescription>
     </Alert>
   );
@@ -77,12 +79,12 @@ export function StatementLink({
   value: string;
 }) {
   return (
-    <Link className="statement-link" href={href}>
-      <span>
-        <strong>{name}</strong>
-        <small>{detail}</small>
+    <Link className="flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors hover:bg-accent" href={href}>
+      <span className="min-w-0">
+        <strong className="block truncate">{name}</strong>
+        <small className="text-muted-foreground">{detail}</small>
       </span>
-      <strong>{value}</strong>
+      <strong className="shrink-0 tabular-nums">{value}</strong>
     </Link>
   );
 }
@@ -97,7 +99,7 @@ export function DeleteForm({
   label: string;
 }) {
   return (
-    <form action={action} className="delete-form">
+    <form action={action} className="mt-3 flex">
       <input type="hidden" name="id" value={id} />
       <Button variant="destructive" size="sm" type="submit">{label}</Button>
     </form>
@@ -118,11 +120,9 @@ export function SectionCard({
   return (
     <Card>
       <CardHeader>
-        <div>
-          <CardTitle>{title}</CardTitle>
-          {description ? <CardDescription>{description}</CardDescription> : null}
-        </div>
-        {aside}
+        <CardTitle>{title}</CardTitle>
+        {description ? <CardDescription>{description}</CardDescription> : null}
+        {aside ? <CardAction>{aside}</CardAction> : null}
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>

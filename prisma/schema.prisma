@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -47,41 +47,41 @@ enum RecurrenceFrequency {
 }
 
 model Account {
-  id           String        @id @default(cuid())
-  name         String
-  type         AccountType
-  institution  String?
-  openingBalance Decimal    @db.Decimal(14, 2)
-  openingBalanceDate DateTime @default(now())
-  currentBalance Decimal    @db.Decimal(14, 2)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  transactions Transaction[]
-  recurringEntries RecurringEntry[]
+  id                 String           @id @default(cuid())
+  name               String
+  type               AccountType
+  institution        String?
+  openingBalance     Decimal
+  openingBalanceDate DateTime         @default(now())
+  currentBalance     Decimal
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  transactions       Transaction[]
+  recurringEntries   RecurringEntry[]
 }
 
 model CreditCard {
-  id            String   @id @default(cuid())
-  name          String
-  issuer        String
-  limitAmount   Decimal  @db.Decimal(14, 2)
-  closingDay    Int
-  dueDay        Int
-  currentBalance Decimal @db.Decimal(14, 2)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  transactions  Transaction[]
+  id               String           @id @default(cuid())
+  name             String
+  issuer           String
+  limitAmount      Decimal
+  closingDay       Int
+  dueDay           Int
+  currentBalance   Decimal
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  transactions     Transaction[]
   recurringEntries RecurringEntry[]
 }
 
 model Category {
-  id           String        @id @default(cuid())
-  group        String        @default("Geral")
-  name         String
-  type         CategoryType
-  color        String
-  createdAt    DateTime      @default(now())
-  transactions Transaction[]
+  id               String           @id @default(cuid())
+  group            String           @default("Geral")
+  name             String
+  type             CategoryType
+  color            String
+  createdAt        DateTime         @default(now())
+  transactions     Transaction[]
   recurringEntries RecurringEntry[]
 }
 
@@ -96,33 +96,33 @@ model CategoryGroup {
 }
 
 model Transaction {
-  id          String          @id @default(cuid())
-  description String
-  type        TransactionType
-  amount      Decimal         @db.Decimal(14, 2)
-  amortizationAmount Decimal? @db.Decimal(14, 2)
-  interestAmount Decimal?     @db.Decimal(14, 2)
-  insuranceAmount Decimal?    @db.Decimal(14, 2)
-  feeAmount Decimal?          @db.Decimal(14, 2)
-  monetaryCorrectionAmount Decimal? @db.Decimal(14, 2)
-  monetaryCorrectionIndex String?
-  dueDate     DateTime
-  competenceDate DateTime
-  paidAt      DateTime?
-  notes       String?
-  accountId   String?
-  categoryId  String?
-  creditCardId String?
-  debtId      String?
-  installmentGroupId String?
-  installmentNumber Int?
-  totalInstallments Int?
-  account     Account?        @relation(fields: [accountId], references: [id], onDelete: SetNull)
-  category    Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  creditCard  CreditCard?     @relation(fields: [creditCardId], references: [id], onDelete: SetNull)
-  debt        Debt?           @relation(fields: [debtId], references: [id], onDelete: SetNull)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id                         String          @id @default(cuid())
+  description                String
+  type                       TransactionType
+  amount                     Decimal
+  amortizationAmount         Decimal?
+  interestAmount             Decimal?
+  insuranceAmount            Decimal?
+  feeAmount                  Decimal?
+  monetaryCorrectionAmount   Decimal?
+  monetaryCorrectionIndex    String?
+  dueDate                    DateTime
+  competenceDate             DateTime
+  paidAt                     DateTime?
+  notes                      String?
+  accountId                  String?
+  categoryId                 String?
+  creditCardId               String?
+  debtId                     String?
+  installmentGroupId         String?
+  installmentNumber          Int?
+  totalInstallments          Int?
+  account                    Account?        @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  category                   Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  creditCard                 CreditCard?     @relation(fields: [creditCardId], references: [id], onDelete: SetNull)
+  debt                       Debt?           @relation(fields: [debtId], references: [id], onDelete: SetNull)
+  createdAt                  DateTime        @default(now())
+  updatedAt                  DateTime        @updatedAt
 
   @@index([dueDate])
   @@index([competenceDate])
@@ -136,7 +136,7 @@ model RecurringEntry {
   id            String              @id @default(cuid())
   description   String
   type          TransactionType
-  amount        Decimal             @db.Decimal(14, 2)
+  amount        Decimal
   frequency     RecurrenceFrequency @default(MONTHLY)
   nextDueDate   DateTime
   active        Boolean             @default(true)
@@ -157,29 +157,29 @@ model RecurringEntry {
 }
 
 model Asset {
-  id            String    @id @default(cuid())
-  name          String
-  type          AssetType
-  acquisitionValue Decimal @db.Decimal(14, 2)
-  currentValue  Decimal   @db.Decimal(14, 2)
-  acquiredAt    DateTime?
-  notes         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id               String    @id @default(cuid())
+  name             String
+  type             AssetType
+  acquisitionValue Decimal
+  currentValue     Decimal
+  acquiredAt       DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 }
 
 model Debt {
-  id              String     @id @default(cuid())
-  creditor        String
-  description     String
-  financingType   String?
-  originalAmount  Decimal    @db.Decimal(14, 2)
-  outstandingAmount Decimal  @db.Decimal(14, 2)
-  interestRate    Decimal?   @db.Decimal(6, 3)
-  dueDate         DateTime?
-  status          DebtStatus @default(ACTIVE)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  transactions    Transaction[]
-  recurringEntries RecurringEntry[]
+  id                String           @id @default(cuid())
+  creditor          String
+  description       String
+  financingType     String?
+  originalAmount    Decimal
+  outstandingAmount Decimal
+  interestRate      Decimal?
+  dueDate           DateTime?
+  status            DebtStatus       @default(ACTIVE)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  transactions      Transaction[]
+  recurringEntries  RecurringEntry[]
 }

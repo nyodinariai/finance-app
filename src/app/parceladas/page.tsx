@@ -11,11 +11,11 @@ export default async function InstallmentsPage() {
   ]);
 
   return (
-    <main className="main">
+    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
       <PageHeader eyebrow="Parceladas" title="Compra parcelada no cartao" description="Gere automaticamente as parcelas futuras no fluxo de caixa." />
       <SectionCard title="Nova compra parcelada">
         <InstallmentPurchaseForm cards={cards} categories={categories} />
       </SectionCard>
-    </main>
+    </div>
   );
 }

@@ -3,7 +3,8 @@ import { CreditCard } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { currency, shortDate, toNumber } from "@/lib/finance";
 import { MetricCard, PageHeader, SectionCard } from "@/components/finance/common";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -34,52 +35,52 @@ export default async function CreditCardStatementPage({
   const availableLimit = toNumber(card.limitAmount) - usedLimit;
 
   return (
-    <main className="main">
+    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
       <PageHeader
         eyebrow="Extrato de cartao"
         title={card.name}
         description={`${card.issuer} - fecha dia ${card.closingDay} - vence dia ${card.dueDay}`}
-        action={<span className="badge"><CreditCard size={15} /> {currency(usedLimit)}</span>}
+        action={<Badge variant="secondary"><CreditCard /> {currency(usedLimit)}</Badge>}
       />
-      <section className="grid grid-3">
+      <section className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <MetricCard title="Limite" value={currency(toNumber(card.limitAmount))} />
         <MetricCard title="Usado" value={currency(usedLimit)} tone="negative" />
         <MetricCard title="Disponivel" value={currency(availableLimit)} tone={availableLimit < 0 ? "negative" : "positive"} />
       </section>
-      <section className="section">
+      <section className="min-w-0">
         <SectionCard title="Movimentacoes" description="Compras e despesas vinculadas a este cartao.">
           {card.transactions.length ? (
             <Table>
-              <THead>
-                <TR>
-                  <TH>Data</TH>
-                  <TH>Descricao</TH>
-                  <TH>Categoria</TH>
-                  <TH>Conta</TH>
-                  <TH>Divida</TH>
-                  <TH>Parcela</TH>
-                  <TH>Valor</TH>
-                </TR>
-              </THead>
-              <TBody>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Data</TableHead>
+                  <TableHead>Descricao</TableHead>
+                  <TableHead>Categoria</TableHead>
+                  <TableHead>Conta</TableHead>
+                  <TableHead>Divida</TableHead>
+                  <TableHead>Parcela</TableHead>
+                  <TableHead>Valor</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {card.transactions.map((transaction) => (
-                  <TR key={transaction.id}>
-                    <TD>{shortDate(transaction.dueDate)}</TD>
-                    <TD><strong>{transaction.description}</strong></TD>
-                    <TD>{categoryLabel(transaction.category)}</TD>
-                    <TD>{transaction.account?.name ?? "-"}</TD>
-                    <TD>{transaction.debt?.description ?? "-"}</TD>
-                    <TD>{transaction.installmentNumber && transaction.totalInstallments ? `${transaction.installmentNumber}/${transaction.totalInstallments}` : "-"}</TD>
-                    <TD className="money-negative">{currency(toNumber(transaction.amount))}</TD>
-                  </TR>
+                  <TableRow key={transaction.id}>
+                    <TableCell>{shortDate(transaction.dueDate)}</TableCell>
+                    <TableCell><strong>{transaction.description}</strong></TableCell>
+                    <TableCell>{categoryLabel(transaction.category)}</TableCell>
+                    <TableCell>{transaction.account?.name ?? "-"}</TableCell>
+                    <TableCell>{transaction.debt?.description ?? "-"}</TableCell>
+                    <TableCell>{transaction.installmentNumber && transaction.totalInstallments ? `${transaction.installmentNumber}/${transaction.totalInstallments}` : "-"}</TableCell>
+                    <TableCell className="text-right font-semibold text-destructive tabular-nums">{currency(toNumber(transaction.amount))}</TableCell>
+                  </TableRow>
                 ))}
-              </TBody>
+              </TableBody>
             </Table>
           ) : (
             <p>Nenhuma movimentacao encontrada.</p>
           )}
         </SectionCard>
       </section>
-    </main>
+    </div>
   );
 }

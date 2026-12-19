@@ -1,18 +1,20 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Building2,
   CreditCard,
   LayoutDashboard,
-  Repeat,
   ReceiptText,
+  Repeat,
   Scale,
   Tags,
   WalletCards
 } from "lucide-react";
 import {
   Sidebar,
-  SidebarBrand,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
@@ -21,8 +23,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
-  SidebarSeparator
+  SidebarRail
 } from "@/components/ui/sidebar";
 
 const navItems = [
@@ -41,14 +42,34 @@ const navItems = [
   { href: "/relatorios", label: "Relatorios", icon: Scale }
 ];
 
+function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function AppSidebar() {
+  const pathname = usePathname();
+
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon">
       <SidebarHeader>
-        <SidebarBrand initials="F" title="FinanceApp" subtitle="Controle pessoal" />
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild tooltip="FinanceApp">
+              <Link href="/">
+                <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
+                  F
+                </span>
+                <span className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">FinanceApp</span>
+                  <span className="truncate text-xs text-muted-foreground">Controle pessoal</span>
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarSeparator />
         <SidebarGroup>
           <SidebarGroupLabel>Modulos</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -58,9 +79,9 @@ export function AppSidebar() {
 
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild tooltip={item.label}>
+                    <SidebarMenuButton asChild isActive={isActive(pathname, item.href)} tooltip={item.label}>
                       <Link href={item.href}>
-                        <Icon size={18} />
+                        <Icon />
                         <span>{item.label}</span>
                       </Link>
                     </SidebarMenuButton>

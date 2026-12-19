@@ -6,3 +6,6 @@ coverage
 .env.local
 *.log
 prisma/dev.db
+prisma/dev.db-journal
+prisma/*.db
+prisma/*.db-journal

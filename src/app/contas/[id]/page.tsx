@@ -4,7 +4,8 @@ import { WalletCards } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { currency, shortDate, toNumber } from "@/lib/finance";
 import { MetricCard, PageHeader, SectionCard } from "@/components/finance/common";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -40,25 +41,25 @@ export default async function AccountStatementPage({
     .reduce((sum, transaction) => sum + toNumber(transaction.amount), 0);
 
   return (
-    <main className="main">
+    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
       <PageHeader
         eyebrow="Extrato de conta"
         title={account.name}
         description={`${account.institution ?? "Sem instituicao"} - ${account.type} - saldo inicial de ${currency(toNumber(account.openingBalance))} em ${shortDate(account.openingBalanceDate)}`}
-        action={<span className="badge"><WalletCards size={15} /> {currency(toNumber(account.currentBalance))}</span>}
+        action={<Badge variant="secondary"><WalletCards /> {currency(toNumber(account.currentBalance))}</Badge>}
       />
-      <section className="grid grid-4">
+      <section className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard title="Saldo atual" value={currency(toNumber(account.currentBalance))} />
         <MetricCard title="Entradas pagas" value={currency(income)} tone="positive" />
         <MetricCard title="Saidas pagas" value={currency(expenses)} tone="negative" />
         <MetricCard title="Movimento liquido" value={currency(income - expenses)} tone={income - expenses < 0 ? "negative" : "positive"} />
       </section>
-      <section className="section">
+      <section className="min-w-0">
         <SectionCard title="Movimentacoes" description="Lancamentos vinculados a esta conta.">
           <StatementTable transactions={account.transactions} />
         </SectionCard>
       </section>
-    </main>
+    </div>
   );
 }
 
@@ -77,32 +78,32 @@ function StatementTable({
 
   return (
     <Table>
-      <THead>
-        <TR>
-          <TH>Data</TH>
-          <TH>Descricao</TH>
-          <TH>Tipo</TH>
-          <TH>Categoria</TH>
-          <TH>Cartao</TH>
-          <TH>Divida</TH>
-          <TH>Valor</TH>
-        </TR>
-      </THead>
-      <TBody>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Data</TableHead>
+          <TableHead>Descricao</TableHead>
+          <TableHead>Tipo</TableHead>
+          <TableHead>Categoria</TableHead>
+          <TableHead>Cartao</TableHead>
+          <TableHead>Divida</TableHead>
+          <TableHead>Valor</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {transactions.map((transaction) => (
-          <TR key={transaction.id}>
-            <TD>{shortDate(transaction.dueDate)}</TD>
-            <TD><strong>{transaction.description}</strong></TD>
-            <TD>{transaction.type}</TD>
-            <TD>{categoryLabel(transaction.category)}</TD>
-            <TD>{transaction.creditCard?.name ?? "-"}</TD>
-            <TD>{transaction.debt?.description ?? "-"}</TD>
-            <TD className={transaction.type === "EXPENSE" ? "money-negative" : "money-positive"}>
+          <TableRow key={transaction.id}>
+            <TableCell>{shortDate(transaction.dueDate)}</TableCell>
+            <TableCell><strong>{transaction.description}</strong></TableCell>
+            <TableCell>{transaction.type}</TableCell>
+            <TableCell>{categoryLabel(transaction.category)}</TableCell>
+            <TableCell>{transaction.creditCard?.name ?? "-"}</TableCell>
+            <TableCell>{transaction.debt?.description ?? "-"}</TableCell>
+            <TableCell className={transaction.type === "EXPENSE" ? "text-right font-semibold text-destructive tabular-nums" : "text-right font-semibold text-emerald-600 tabular-nums"}>
               {currency(toNumber(transaction.amount))}
-            </TD>
-          </TR>
+            </TableCell>
+          </TableRow>
         ))}
-      </TBody>
+      </TableBody>
     </Table>
   );
 }

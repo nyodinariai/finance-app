@@ -1,6 +1,6 @@
 # FinanceApp
 
-Aplicativo de gestao de financas pessoais com Next.js, Prisma e Postgres via Docker.
+Aplicativo de gestao de financas pessoais com Next.js, Prisma e SQLite.
 
 ## Rodando localmente
 
@@ -10,16 +10,16 @@ Aplicativo de gestao de financas pessoais com Next.js, Prisma e Postgres via Doc
 npm install
 ```
 
-2. Suba o banco:
+2. Copie o arquivo de ambiente:
 
 ```bash
-docker compose up -d
+cp .env.example .env
 ```
 
-Se seu ambiente usa o binario legado do Compose:
+No Windows PowerShell:
 
-```bash
-docker-compose up -d
+```powershell
+Copy-Item .env.example .env
 ```
 
 3. Crie as tabelas e carregue dados iniciais:
@@ -28,6 +28,8 @@ docker-compose up -d
 npm run prisma:migrate -- --name init
 npm run prisma:seed
 ```
+
+O arquivo do banco fica em `prisma/dev.db`.
 
 4. Inicie o app:
 

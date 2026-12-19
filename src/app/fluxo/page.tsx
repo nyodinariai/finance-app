@@ -12,9 +12,10 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog";
-import { Input, SelectInput } from "@/components/ui/input";
-import { Field } from "@/components/ui/form";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { SelectInput } from "@/components/finance/select";
+import { Field } from "@/components/finance/field";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -260,11 +261,10 @@ function buildCashFlowRows(transactions: CashFlowTransaction[], periods: CashFlo
 }
 
 function moneyClass(value: number, tone: "positive" | "negative" | "result" = "result") {
-  if (tone === "positive" && value > 0) return "money-positive money-column";
-  if (tone === "negative" && value > 0) return "money-negative money-column";
-  if (value < 0) return "money-negative money-column";
-  if (value > 0) return "money-positive money-column";
-  return "money-column";
+  const column = "min-w-32 text-right tabular-nums";
+  if ((tone === "positive" && value > 0) || (tone === "result" && value > 0)) return `${column} font-semibold text-emerald-600`;
+  if ((tone === "negative" && value > 0) || value < 0) return `${column} font-semibold text-destructive`;
+  return column;
 }
 
 function CashFlowValueDialog({
@@ -291,9 +291,9 @@ function CashFlowValueDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button className={`cash-flow-value ${moneyClass(value, tone)}`} type="button">{currency(value)}</button>
+        <button className={`w-full bg-transparent p-0 text-right underline underline-offset-4 ${moneyClass(value, tone)}`} type="button">{currency(value)}</button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{label}</DialogTitle>
           <DialogDescription>
@@ -301,23 +301,23 @@ function CashFlowValueDialog({
           </DialogDescription>
         </DialogHeader>
         <Table>
-          <THead>
-            <TR>
-              <TH>Data</TH>
-              <TH>Descricao</TH>
-              <TH>Conta</TH>
-              <TH>Valor</TH>
-              <TH>Acoes</TH>
-            </TR>
-          </THead>
-          <TBody>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Data</TableHead>
+              <TableHead>Descricao</TableHead>
+              <TableHead>Conta</TableHead>
+              <TableHead>Valor</TableHead>
+              <TableHead>Acoes</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {transactions.map((transaction) => (
-              <TR key={transaction.id}>
-                <TD>{shortDate(transaction.dueDate)}</TD>
-                <TD><strong>{transaction.description}</strong></TD>
-                <TD>{transaction.account?.name ?? "-"}</TD>
-                <TD className={transaction.type === "EXPENSE" ? "money-negative" : "money-positive"}>{currency(toNumber(transaction.amount))}</TD>
-                <TD>
+              <TableRow key={transaction.id}>
+                <TableCell>{shortDate(transaction.dueDate)}</TableCell>
+                <TableCell><strong>{transaction.description}</strong></TableCell>
+                <TableCell>{transaction.account?.name ?? "-"}</TableCell>
+                <TableCell className={transaction.type === "EXPENSE" ? "text-right font-semibold text-destructive tabular-nums" : "text-right font-semibold text-emerald-600 tabular-nums"}>{currency(toNumber(transaction.amount))}</TableCell>
+                <TableCell>
                   <TransactionEditDialog
                     accounts={accounts}
                     categories={categories}
@@ -326,10 +326,10 @@ function CashFlowValueDialog({
                     showDelete
                     transaction={transaction}
                   />
-                </TD>
-              </TR>
+                </TableCell>
+              </TableRow>
             ))}
-          </TBody>
+          </TableBody>
         </Table>
       </DialogContent>
     </Dialog>
@@ -354,14 +354,14 @@ function CashFlowGroupDetails({
   tone: "positive" | "negative";
 }) {
   return (
-    <TR>
-      <TD colSpan={periods.length + 2}>
-        <details className="cash-flow-group-details" open>
+    <TableRow>
+      <TableCell colSpan={periods.length + 2}>
+        <details className="grid min-w-max" open>
           <summary
-            className="cash-flow-group-summary"
+            className="relative grid min-h-11 cursor-pointer list-none items-center gap-2.5 pl-6 [&::-webkit-details-marker]:hidden before:absolute before:top-1/2 before:left-1 before:-translate-y-1/2 before:text-muted-foreground before:content-['▸'] open:before:content-['▾']"
             style={{ gridTemplateColumns: `minmax(220px, 1fr) repeat(${periods.length + 1}, minmax(132px, max-content))` }}
           >
-            <strong>{group.group}</strong>
+            <strong className="inline-flex items-center gap-2 before:size-2 before:rounded-full before:bg-primary before:content-['']">{group.group}</strong>
             {periods.map((period) => {
               const value = group.values.get(period.key) ?? 0;
               return (
@@ -381,18 +381,18 @@ function CashFlowGroupDetails({
             })}
             <span className={moneyClass(group.total, tone)}>{group.total ? currency(group.total) : "-"}</span>
           </summary>
-          <div className="cash-flow-group-content">
+          <div className="mt-1 border-t">
             {group.rows.map((row) => (
               <div
-                className="cash-flow-category-row"
+                className="grid min-h-12 items-center gap-2.5 border-b"
                 key={`${group.group}-${row.category}`}
                 style={{ gridTemplateColumns: `minmax(220px, 1fr) repeat(${periods.length + 1}, minmax(132px, max-content))` }}
               >
-                <strong>{row.category}</strong>
+                <strong className="pl-10">{row.category}</strong>
                 {periods.map((period) => {
                   const value = row.values.get(period.key) ?? 0;
                   return (
-                    <span className="money-column" key={period.key}>
+                    <span className="min-w-32 text-right tabular-nums" key={period.key}>
                       <CashFlowValueDialog
                         accounts={accounts}
                         categories={categories}
@@ -413,8 +413,8 @@ function CashFlowGroupDetails({
             ))}
           </div>
         </details>
-      </TD>
-    </TR>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -451,7 +451,7 @@ export default async function CashFlowPage({
   const cashFlow = buildCashFlowRows(transactions, periods, grouping);
 
   return (
-    <main className="main">
+    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
       <PageHeader
         eyebrow="Fluxo de caixa"
         title="Lancamentos"
@@ -461,7 +461,7 @@ export default async function CashFlowPage({
             <DialogTrigger asChild>
               <Button><Plus size={16} /> Novo lancamento</Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
               <DialogHeader>
                 <DialogTitle>Novo lancamento</DialogTitle>
                 <DialogDescription>
@@ -473,9 +473,9 @@ export default async function CashFlowPage({
           </Dialog>
         )}
       />
-      <div className="grid">
+      <div className="grid min-w-0 gap-4">
         <SectionCard title="Filtro do fluxo" description="Escolha o intervalo e a forma de exibicao das colunas.">
-          <form action="/fluxo" className="filter-form cash-flow-filter">
+          <form action="/fluxo" className="flex flex-wrap items-end gap-3">
             <Field>Data inicial<Input name="startDate" type="date" defaultValue={dateInputValue(rangeStart)} /></Field>
             <Field>Data final<Input name="endDate" type="date" defaultValue={dateInputValue(rangeEnd)} /></Field>
             <Field>Exibicao
@@ -486,7 +486,7 @@ export default async function CashFlowPage({
                 <option value="yearly">Anual</option>
               </SelectInput>
             </Field>
-            <div className="filter-actions">
+            <div className="flex flex-wrap gap-2">
               <Button type="submit">Filtrar</Button>
             </div>
           </form>
@@ -494,22 +494,22 @@ export default async function CashFlowPage({
 
         <SectionCard title="Fluxo por categoria" description="Categorias nas linhas e periodos nas colunas. Receitas positivas, despesas negativas.">
           <Table>
-            <THead>
-              <TR>
-                <TH className="sticky-column">Categoria</TH>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="sticky left-0 z-10 min-w-56 bg-card">Categoria</TableHead>
                 {periods.map((period) => (
-                  <TH className="money-column" key={period.key}>{period.label}</TH>
+                  <TableHead className="min-w-32 text-right tabular-nums" key={period.key}>{period.label}</TableHead>
                 ))}
-                <TH className="money-column">Total</TH>
-              </TR>
-            </THead>
-            <TBody>
+                <TableHead className="min-w-32 text-right tabular-nums">Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {cashFlow.incomeRows.length || cashFlow.expenseRows.length ? (
                 <>
-                  <TR className="section-row">
-                    <TD className="sticky-column"><strong>Entradas</strong></TD>
-                    <TD colSpan={periods.length + 1} />
-                  </TR>
+                  <TableRow className="bg-muted/60">
+                    <TableCell className="sticky left-0 z-10 min-w-56 bg-card"><strong>Entradas</strong></TableCell>
+                    <TableCell colSpan={periods.length + 1} />
+                  </TableRow>
                   {cashFlow.incomeGroups.map((group) => (
                     <CashFlowGroupDetails
                       accounts={accounts}
@@ -522,24 +522,24 @@ export default async function CashFlowPage({
                       tone="positive"
                     />
                   ))}
-                  <TR className="total-row">
-                    <TD className="sticky-column"><strong>Total de Entradas</strong></TD>
+                  <TableRow className="bg-muted font-medium">
+                    <TableCell className="sticky left-0 z-10 min-w-56 bg-card"><strong>Total de Entradas</strong></TableCell>
                     {periods.map((period) => {
                       const value = cashFlow.incomeTotals.get(period.key) ?? 0;
                       return (
-                        <TD className={moneyClass(value, "positive")} key={period.key}>
+                        <TableCell className={moneyClass(value, "positive")} key={period.key}>
                           {value ? currency(value) : "-"}
-                        </TD>
+                        </TableCell>
                       );
                     })}
-                    <TD className={moneyClass(cashFlow.incomeTotal, "positive")}>
+                    <TableCell className={moneyClass(cashFlow.incomeTotal, "positive")}>
                       {cashFlow.incomeTotal ? currency(cashFlow.incomeTotal) : "-"}
-                    </TD>
-                  </TR>
-                  <TR className="section-row">
-                    <TD className="sticky-column"><strong>Saidas</strong></TD>
-                    <TD colSpan={periods.length + 1} />
-                  </TR>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow className="bg-muted/60">
+                    <TableCell className="sticky left-0 z-10 min-w-56 bg-card"><strong>Saidas</strong></TableCell>
+                    <TableCell colSpan={periods.length + 1} />
+                  </TableRow>
                   {cashFlow.expenseGroups.map((group) => (
                     <CashFlowGroupDetails
                       accounts={accounts}
@@ -552,41 +552,41 @@ export default async function CashFlowPage({
                       tone="negative"
                     />
                   ))}
-                  <TR className="total-row">
-                    <TD className="sticky-column"><strong>Total de Saidas</strong></TD>
+                  <TableRow className="bg-muted font-medium">
+                    <TableCell className="sticky left-0 z-10 min-w-56 bg-card"><strong>Total de Saidas</strong></TableCell>
                     {periods.map((period) => {
                       const value = cashFlow.expenseTotals.get(period.key) ?? 0;
                       return (
-                        <TD className={moneyClass(value, "negative")} key={period.key}>
+                        <TableCell className={moneyClass(value, "negative")} key={period.key}>
                           {value ? currency(value) : "-"}
-                        </TD>
+                        </TableCell>
                       );
                     })}
-                    <TD className={moneyClass(cashFlow.expenseTotal, "negative")}>
+                    <TableCell className={moneyClass(cashFlow.expenseTotal, "negative")}>
                       {cashFlow.expenseTotal ? currency(cashFlow.expenseTotal) : "-"}
-                    </TD>
-                  </TR>
+                    </TableCell>
+                  </TableRow>
                 </>
               ) : (
-                <TR>
-                  <TD colSpan={periods.length + 2}>Nenhum lancamento encontrado para o periodo.</TD>
-                </TR>
+                <TableRow>
+                  <TableCell colSpan={periods.length + 2}>Nenhum lancamento encontrado para o periodo.</TableCell>
+                </TableRow>
               )}
-              <TR className="total-row">
-                <TD className="sticky-column"><strong>Resultado</strong></TD>
+              <TableRow className="bg-muted font-medium">
+                <TableCell className="sticky left-0 z-10 min-w-56 bg-card"><strong>Resultado</strong></TableCell>
                 {periods.map((period) => {
                   const value = cashFlow.resultTotals.get(period.key) ?? 0;
                   return (
-                    <TD className={moneyClass(value)} key={period.key}>
+                    <TableCell className={moneyClass(value)} key={period.key}>
                       {value ? currency(value) : "-"}
-                    </TD>
+                    </TableCell>
                   );
                 })}
-                <TD className={moneyClass(cashFlow.grandTotal)}>
+                <TableCell className={moneyClass(cashFlow.grandTotal)}>
                   {cashFlow.grandTotal ? currency(cashFlow.grandTotal) : "-"}
-                </TD>
-              </TR>
-            </TBody>
+                </TableCell>
+              </TableRow>
+            </TableBody>
           </Table>
         </SectionCard>
 
@@ -594,6 +594,6 @@ export default async function CashFlowPage({
           <TransactionsTable accounts={accounts} categories={categories} creditCards={creditCards} debts={debts} transactions={transactions} />
         </SectionCard>
       </div>
-    </main>
+    </div>
   );
 }
