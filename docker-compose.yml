@@ -1,0 +1,18 @@
+services:
+  financeapp:
+    build: .
+    image: financeapp:latest
+    container_name: financeapp
+    restart: unless-stopped
+    ports:
+      - "3101:3101"
+    environment:
+      DATABASE_URL: file:/data/finance.db
+      PORT: "3101"
+      HOSTNAME: 0.0.0.0
+      NODE_ENV: production
+    volumes:
+      - financeapp_data:/data
+
+volumes:
+  financeapp_data:
