@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { DebtsManager, NewDebtForm } from "@/components/finance/forms";
+import { DebtCreateDialog, DebtsManager } from "@/components/finance/forms";
 import { PageHeader, SectionCard } from "@/components/finance/common";
 
 export const dynamic = "force-dynamic";
@@ -20,16 +20,16 @@ export default async function DebtsPage() {
   ]);
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
-      <PageHeader eyebrow="Dividas" title="Dividas e emprestimos" description="Controle credores, vencimentos e saldos devedores." />
-      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-        <SectionCard title="Dividas cadastradas">
-          <DebtsManager accounts={accounts} categories={categories} debts={debts} />
-        </SectionCard>
-        <SectionCard title="Nova divida">
-          <NewDebtForm />
-        </SectionCard>
-      </div>
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 px-5 py-6 md:px-8 md:py-8">
+      <PageHeader
+        eyebrow="Dividas"
+        title="Dividas e emprestimos"
+        description="Controle credores, vencimentos e saldos devedores."
+        action={<DebtCreateDialog />}
+      />
+      <SectionCard title="Dividas cadastradas" description="Abra uma divida para editar dados e parcelas.">
+        <DebtsManager accounts={accounts} categories={categories} debts={debts} />
+      </SectionCard>
     </div>
   );
 }

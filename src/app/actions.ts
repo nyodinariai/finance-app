@@ -281,44 +281,59 @@ export async function deleteCreditCard(formData: FormData) {
   refresh();
 }
 
+export async function ensureCategoryGroups() {
+  const categories = await prisma.category.findMany({
+    select: { group: true, type: true }
+  });
+
+  for (const category of categories) {
+    const name = category.group || "Geral";
+    await prisma.categoryGroup.upsert({
+      where: { name_type: { name, type: category.type } },
+      create: { name, type: category.type },
+      update: {}
+    });
+  }
+}
+
+async function categoryGroupFromForm(formData: FormData) {
+  const group = await prisma.categoryGroup.findUnique({
+    where: { id: required(formData, "groupId") }
+  });
+
+  if (!group) {
+    throw new Error("Grupo nao encontrado.");
+  }
+
+  return group;
+}
+
 export async function createCategory(formData: FormData) {
-  const group = String(formData.get("group") ?? "").trim() || "Geral";
-  const type = required(formData, "type") as CategoryType;
+  const group = await categoryGroupFromForm(formData);
 
   await prisma.category.create({
     data: {
-      group,
+      group: group.name,
       name: required(formData, "name"),
-      type,
+      type: group.type,
       color: required(formData, "color")
     }
-  });
-  await prisma.categoryGroup.upsert({
-    where: { name_type: { name: group, type } },
-    create: { name: group, type },
-    update: { name: group, type }
   });
 
   refresh();
 }
 
 export async function updateCategory(formData: FormData) {
-  const group = String(formData.get("group") ?? "").trim() || "Geral";
-  const type = required(formData, "type") as CategoryType;
+  const group = await categoryGroupFromForm(formData);
 
   await prisma.category.update({
     where: { id: id(formData) },
     data: {
-      group,
+      group: group.name,
       name: required(formData, "name"),
-      type,
+      type: group.type,
       color: required(formData, "color")
     }
-  });
-  await prisma.categoryGroup.upsert({
-    where: { name_type: { name: group, type } },
-    create: { name: group, type },
-    update: { name: group, type }
   });
 
   refresh();

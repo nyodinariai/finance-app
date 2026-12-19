@@ -49,3 +49,8 @@ export const recurrenceFrequencies = [
   ["QUARTERLY", "Trimestral"],
   ["YEARLY", "Anual"]
 ];
+
+export function optionLabel(items: string[][], value?: string | null) {
+  if (!value) return "-";
+  return items.find(([item]) => item === value)?.[1] ?? value;
+}

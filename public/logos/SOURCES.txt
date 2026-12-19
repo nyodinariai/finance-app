@@ -1,0 +1,6 @@
+Logos used only to identify banks and card brands in the interface.
+
+Bank SVGs: logos-bancos-br (https://github.com/rzmt/logos-bancos-br), sourced from Banco Central, Open Finance Brasil and official institution sites.
+Card brand SVGs: datatrans/payment-logos (https://github.com/datatrans/payment-logos).
+
+All marks remain trademarks of their respective owners.

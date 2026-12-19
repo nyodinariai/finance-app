@@ -31,7 +31,7 @@ export function PeriodFilter({
 
   return (
     <form action={action} className="flex flex-wrap items-end gap-3">
-      <label className="grid gap-2 text-sm font-medium">
+      <label className="grid min-w-28 gap-1.5 text-xs font-medium text-muted-foreground">
         <span>Ano</span>
         <SelectInput name="year" defaultValue={selectedYear ? String(selectedYear) : ""}>
           <option value="">Todos</option>
@@ -40,7 +40,7 @@ export function PeriodFilter({
           ))}
         </SelectInput>
       </label>
-      <label className="grid gap-2 text-sm font-medium">
+      <label className="grid min-w-36 gap-1.5 text-xs font-medium text-muted-foreground">
         <span>Mes</span>
         <SelectInput name="month" defaultValue={selectedMonth ? String(selectedMonth) : ""}>
           <option value="">Todos</option>

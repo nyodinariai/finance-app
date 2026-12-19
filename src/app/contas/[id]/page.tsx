@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { WalletCards } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { currency, shortDate, toNumber } from "@/lib/finance";
-import { MetricCard, PageHeader, SectionCard } from "@/components/finance/common";
+import { EmptyState, MetricCard, Money, PageHeader, SectionCard, TypeBadge } from "@/components/finance/common";
+import { BrandLogo } from "@/components/finance/brand-logo";
+import { accountTypes, optionLabel } from "@/components/finance/constants";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -41,11 +43,12 @@ export default async function AccountStatementPage({
     .reduce((sum, transaction) => sum + toNumber(transaction.amount), 0);
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 px-5 py-6 md:px-8 md:py-8">
       <PageHeader
         eyebrow="Extrato de conta"
         title={account.name}
-        description={`${account.institution ?? "Sem instituicao"} - ${account.type} - saldo inicial de ${currency(toNumber(account.openingBalance))} em ${shortDate(account.openingBalanceDate)}`}
+        description={`${account.institution ?? "Sem instituicao"} - ${optionLabel(accountTypes, account.type)} - saldo inicial de ${currency(toNumber(account.openingBalance))} em ${shortDate(account.openingBalanceDate)}`}
+        leading={<BrandLogo name={account.institution} size={40} />}
         action={<Badge variant="secondary"><WalletCards /> {currency(toNumber(account.currentBalance))}</Badge>}
       />
       <section className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -74,7 +77,7 @@ function StatementTable({
     };
   }>["transactions"];
 }) {
-  if (!transactions.length) return <p>Nenhuma movimentacao encontrada.</p>;
+  if (!transactions.length) return <EmptyState>Nenhuma movimentacao encontrada.</EmptyState>;
 
   return (
     <Table>
@@ -86,20 +89,23 @@ function StatementTable({
           <TableHead>Categoria</TableHead>
           <TableHead>Cartao</TableHead>
           <TableHead>Divida</TableHead>
-          <TableHead>Valor</TableHead>
+          <TableHead className="text-right">Valor</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {transactions.map((transaction) => (
           <TableRow key={transaction.id}>
             <TableCell>{shortDate(transaction.dueDate)}</TableCell>
-            <TableCell><strong>{transaction.description}</strong></TableCell>
-            <TableCell>{transaction.type}</TableCell>
-            <TableCell>{categoryLabel(transaction.category)}</TableCell>
-            <TableCell>{transaction.creditCard?.name ?? "-"}</TableCell>
-            <TableCell>{transaction.debt?.description ?? "-"}</TableCell>
-            <TableCell className={transaction.type === "EXPENSE" ? "text-right font-semibold text-destructive tabular-nums" : "text-right font-semibold text-emerald-600 tabular-nums"}>
-              {currency(toNumber(transaction.amount))}
+            <TableCell><strong className="font-medium">{transaction.description}</strong></TableCell>
+            <TableCell><TypeBadge type={transaction.type} /></TableCell>
+            <TableCell className="text-muted-foreground">{categoryLabel(transaction.category)}</TableCell>
+            <TableCell className="text-muted-foreground">{transaction.creditCard?.name ?? "-"}</TableCell>
+            <TableCell className="text-muted-foreground">{transaction.debt?.description ?? "-"}</TableCell>
+            <TableCell className="text-right">
+              <Money
+                tone={transaction.type === "EXPENSE" ? "negative" : "positive"}
+                value={currency(toNumber(transaction.amount))}
+              />
             </TableCell>
           </TableRow>
         ))}

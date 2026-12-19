@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { ReceiptText } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { currency, shortDate, toNumber } from "@/lib/finance";
-import { MetricCard, PageHeader, SectionCard } from "@/components/finance/common";
+import { EmptyState, MetricCard, Money, PageHeader, SectionCard, TypeBadge } from "@/components/finance/common";
+import { BrandLogo } from "@/components/finance/brand-logo";
+import { debtStatuses, financingTypes, optionLabel } from "@/components/finance/constants";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -34,11 +36,12 @@ export default async function DebtStatementPage({
   const paidOrMoved = debt.transactions.reduce((sum, transaction) => sum + toNumber(transaction.amount), 0);
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 px-5 py-6 md:px-8 md:py-8">
       <PageHeader
         eyebrow="Extrato de divida"
         title={debt.description}
-        description={`${debt.creditor} - ${debt.financingType ?? "Tipo nao informado"} - ${debt.status} - vencimento ${shortDate(debt.dueDate)}`}
+        description={`${debt.creditor} - ${optionLabel(financingTypes, debt.financingType)} - ${optionLabel(debtStatuses, debt.status)} - vencimento ${shortDate(debt.dueDate)}`}
+        leading={<BrandLogo name={debt.creditor} size={40} />}
         action={<Badge variant="secondary"><ReceiptText /> {currency(toNumber(debt.outstandingAmount))}</Badge>}
       />
       <section className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -56,39 +59,44 @@ export default async function DebtStatementPage({
                   <TableHead>Descricao</TableHead>
                   <TableHead>Tipo</TableHead>
                   <TableHead>Categoria</TableHead>
-                  <TableHead>Conta</TableHead>
-                  <TableHead>Cartao</TableHead>
                   <TableHead>Parcela</TableHead>
-                  <TableHead>Amortizacao</TableHead>
-                  <TableHead>Juros</TableHead>
-                  <TableHead>Seguros</TableHead>
-                  <TableHead>Taxas</TableHead>
-                  <TableHead>Correcao</TableHead>
-                  <TableHead>Valor</TableHead>
+                  <TableHead>Encargos</TableHead>
+                  <TableHead className="text-right">Valor</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {debt.transactions.map((transaction) => (
-                  <TableRow key={transaction.id}>
-                    <TableCell>{shortDate(transaction.dueDate)}</TableCell>
-                    <TableCell><strong>{transaction.description}</strong></TableCell>
-                    <TableCell>{transaction.type}</TableCell>
-                    <TableCell>{categoryLabel(transaction.category)}</TableCell>
-                    <TableCell>{transaction.account?.name ?? "-"}</TableCell>
-                    <TableCell>{transaction.creditCard?.name ?? "-"}</TableCell>
-                    <TableCell>{transaction.installmentNumber && transaction.totalInstallments ? `${transaction.installmentNumber}/${transaction.totalInstallments}` : "-"}</TableCell>
-                    <TableCell>{transaction.amortizationAmount ? currency(toNumber(transaction.amortizationAmount)) : "-"}</TableCell>
-                    <TableCell>{transaction.interestAmount ? currency(toNumber(transaction.interestAmount)) : "-"}</TableCell>
-                    <TableCell>{transaction.insuranceAmount ? currency(toNumber(transaction.insuranceAmount)) : "-"}</TableCell>
-                    <TableCell>{transaction.feeAmount ? currency(toNumber(transaction.feeAmount)) : "-"}</TableCell>
-                    <TableCell>{transaction.monetaryCorrectionAmount ? `${transaction.monetaryCorrectionIndex ?? "-"} ${currency(toNumber(transaction.monetaryCorrectionAmount))}` : "-"}</TableCell>
-                    <TableCell className={transaction.type === "EXPENSE" ? "text-right font-semibold text-destructive tabular-nums" : "text-right font-semibold text-emerald-600 tabular-nums"}>{currency(toNumber(transaction.amount))}</TableCell>
-                  </TableRow>
-                ))}
+                {debt.transactions.map((transaction) => {
+                  const charges = [
+                    transaction.amortizationAmount ? `Amort. ${currency(toNumber(transaction.amortizationAmount))}` : null,
+                    transaction.interestAmount ? `Juros ${currency(toNumber(transaction.interestAmount))}` : null,
+                    transaction.insuranceAmount ? `Seguros ${currency(toNumber(transaction.insuranceAmount))}` : null,
+                    transaction.feeAmount ? `Taxas ${currency(toNumber(transaction.feeAmount))}` : null,
+                    transaction.monetaryCorrectionAmount ? `Correcao ${currency(toNumber(transaction.monetaryCorrectionAmount))}` : null
+                  ].filter(Boolean);
+
+                  return (
+                    <TableRow key={transaction.id}>
+                      <TableCell>{shortDate(transaction.dueDate)}</TableCell>
+                      <TableCell><strong className="font-medium">{transaction.description}</strong></TableCell>
+                      <TableCell><TypeBadge type={transaction.type} /></TableCell>
+                      <TableCell className="text-muted-foreground">{categoryLabel(transaction.category)}</TableCell>
+                      <TableCell>{transaction.installmentNumber && transaction.totalInstallments ? `${transaction.installmentNumber}/${transaction.totalInstallments}` : "-"}</TableCell>
+                      <TableCell className="max-w-64 whitespace-normal text-muted-foreground">
+                        {charges.length ? charges.join(" · ") : "-"}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Money
+                          tone={transaction.type === "EXPENSE" ? "negative" : "positive"}
+                          value={currency(toNumber(transaction.amount))}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           ) : (
-            <p>Nenhuma movimentacao encontrada.</p>
+            <EmptyState>Nenhuma movimentacao encontrada.</EmptyState>
           )}
         </SectionCard>
       </section>
