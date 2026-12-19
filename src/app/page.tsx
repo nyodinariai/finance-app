@@ -1,8 +1,12 @@
 import { ArrowDownCircle, ArrowUpCircle, BadgeDollarSign, PiggyBank } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { balanceSheet, cashFlow, currency, monthBounds, shortDate } from "@/lib/finance";
+import { buildCashFlowChart } from "@/lib/cash-flow-chart";
 import { MetricCard, PageHeader, SectionCard, StatementLink } from "@/components/finance/common";
+import { BrandLogo } from "@/components/finance/brand-logo";
+import { debtStatuses, optionLabel } from "@/components/finance/constants";
 import { PeriodFilter } from "@/components/finance/period-filter";
+import { CashFlowChart } from "@/components/finance/cash-flow-chart";
 
 export const dynamic = "force-dynamic";
 
@@ -61,18 +65,18 @@ export default async function Home({
   const flow = cashFlow(monthTransactions);
   const sheet = balanceSheet(accounts, assets, debts);
   const result = flow.income - flow.expenses;
+  const chartGrouping = selectedMonth || (!selectedYear && !selectedMonth) ? "daily" : "monthly";
+  const chartData = buildCashFlowChart(monthTransactions, start, end, chartGrouping);
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 px-5 py-6 md:px-8 md:py-8">
       <PageHeader
         eyebrow="Dashboard"
-        title="Gestao de financas pessoais"
-        description={`Resumo do fluxo por vencimento: ${label}. Patrimonio exibido pelo saldo atual.`}
+        title="Visao geral"
+        description={`Fluxo por vencimento em ${label}. Patrimonio pelo saldo atual.`}
       />
 
-      <SectionCard title="Filtro por periodo" description="Filtra receitas, despesas e resultado pelo vencimento dos lancamentos.">
-        <PeriodFilter action="/" selectedMonth={selectedMonth} selectedYear={selectedYear} />
-      </SectionCard>
+      <PeriodFilter action="/" selectedMonth={selectedMonth} selectedYear={selectedYear} />
 
       <section className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard title="Receitas" value={currency(flow.income)} tone="positive" icon={<ArrowUpCircle size={16} />} />
@@ -81,8 +85,12 @@ export default async function Home({
         <MetricCard title="Patrimonio liquido" value={currency(sheet.equity)} icon={<PiggyBank size={16} />} />
       </section>
 
+      <SectionCard title="Fluxo de caixa" description="Receitas, despesas e saldo acumulado no periodo.">
+        <CashFlowChart data={chartData} />
+      </SectionCard>
+
       <section className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <SectionCard title="Contas" description="Acesso rapido aos extratos das contas.">
+        <SectionCard title="Contas">
           <div className="grid gap-3">
             {accounts.map((account) => (
               <StatementLink
@@ -90,12 +98,13 @@ export default async function Home({
                 key={account.id}
                 name={account.name}
                 detail={`${account.institution ?? account.type} - saldo inicial em ${shortDate(account.openingBalanceDate)}`}
+                logo={<BrandLogo name={account.institution} />}
                 value={currency(Number(account.currentBalance))}
               />
             ))}
           </div>
         </SectionCard>
-        <SectionCard title="Cartoes" description="Exposicao atual por cartao.">
+        <SectionCard title="Cartoes">
           <div className="grid gap-3">
             {creditCards.map((card) => (
               <StatementLink
@@ -103,19 +112,21 @@ export default async function Home({
                 key={card.id}
                 name={card.name}
                 detail={`${card.issuer} - vence dia ${card.dueDay}`}
+                logo={<BrandLogo name={card.issuer} />}
                 value={currency(Number(card.currentBalance))}
               />
             ))}
           </div>
         </SectionCard>
-        <SectionCard title="Dividas" description="Saldos devedores e extratos.">
+        <SectionCard title="Dividas">
           <div className="grid gap-3">
             {debts.map((debt) => (
               <StatementLink
                 href={`/dividas/${debt.id}`}
                 key={debt.id}
                 name={debt.description}
-                detail={`${debt.creditor} - ${debt.status}`}
+                detail={`${debt.creditor} - ${optionLabel(debtStatuses, debt.status)}`}
+                logo={<BrandLogo name={debt.creditor} />}
                 value={currency(Number(debt.outstandingAmount))}
               />
             ))}

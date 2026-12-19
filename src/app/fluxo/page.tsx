@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import type { Account, Category, CreditCard, Debt, Prisma } from "@prisma/client";
 import { currency, dateInputValue, shortDate, toNumber } from "@/lib/finance";
-import { PageHeader, SectionCard } from "@/components/finance/common";
+import { Money, PageHeader, SectionCard } from "@/components/finance/common";
+import { FormDialog } from "@/components/finance/form-dialog";
 import { TransactionEditDialog, TransactionForm, TransactionsTable } from "@/components/finance/forms";
 import { Button } from "@/components/ui/button";
 import {
@@ -307,7 +308,7 @@ function CashFlowValueDialog({
               <TableHead>Descricao</TableHead>
               <TableHead>Conta</TableHead>
               <TableHead>Valor</TableHead>
-              <TableHead>Acoes</TableHead>
+              <TableHead className="text-right">Acoes</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -316,8 +317,13 @@ function CashFlowValueDialog({
                 <TableCell>{shortDate(transaction.dueDate)}</TableCell>
                 <TableCell><strong>{transaction.description}</strong></TableCell>
                 <TableCell>{transaction.account?.name ?? "-"}</TableCell>
-                <TableCell className={transaction.type === "EXPENSE" ? "text-right font-semibold text-destructive tabular-nums" : "text-right font-semibold text-emerald-600 tabular-nums"}>{currency(toNumber(transaction.amount))}</TableCell>
-                <TableCell>
+                <TableCell className="text-right">
+                  <Money
+                    tone={transaction.type === "EXPENSE" ? "negative" : "positive"}
+                    value={currency(toNumber(transaction.amount))}
+                  />
+                </TableCell>
+                <TableCell className="text-right">
                   <TransactionEditDialog
                     accounts={accounts}
                     categories={categories}
@@ -451,26 +457,19 @@ export default async function CashFlowPage({
   const cashFlow = buildCashFlowRows(transactions, periods, grouping);
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 px-5 py-6 md:px-8 md:py-8">
       <PageHeader
         eyebrow="Fluxo de caixa"
         title="Lancamentos"
         description="Registre, edite e exclua receitas, despesas e transferencias."
         action={(
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button><Plus size={16} /> Novo lancamento</Button>
-            </DialogTrigger>
-            <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-              <DialogHeader>
-                <DialogTitle>Novo lancamento</DialogTitle>
-                <DialogDescription>
-                  Cadastre uma receita, despesa ou transferencia no fluxo de caixa.
-                </DialogDescription>
-              </DialogHeader>
-              <TransactionForm accounts={accounts} categories={categories} creditCards={creditCards} debts={debts} />
-            </DialogContent>
-          </Dialog>
+          <FormDialog
+            trigger={<Button><Plus size={16} /> Novo lancamento</Button>}
+            title="Novo lancamento"
+            description="Cadastre uma receita, despesa ou transferencia no fluxo de caixa."
+          >
+            <TransactionForm accounts={accounts} categories={categories} creditCards={creditCards} debts={debts} />
+          </FormDialog>
         )}
       />
       <div className="grid min-w-0 gap-4">

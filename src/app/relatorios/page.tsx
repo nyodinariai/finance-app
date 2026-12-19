@@ -55,7 +55,7 @@ export default async function ReportsPage({
   const result = flow.income - flow.expenses;
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 px-5 py-6 md:px-8 md:py-8">
       <PageHeader eyebrow="Relatorios" title="Balanco patrimonial e DRE pessoal" description="DRE por competencia e balanco patrimonial pela posicao atual." />
       <div className="grid min-w-0 gap-4">
         <SectionCard title="Filtro da DRE" description="Filtra receitas e despesas pela data de competencia.">

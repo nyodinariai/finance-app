@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { CreditCard } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { currency, shortDate, toNumber } from "@/lib/finance";
-import { MetricCard, PageHeader, SectionCard } from "@/components/finance/common";
+import { EmptyState, MetricCard, Money, PageHeader, SectionCard } from "@/components/finance/common";
+import { BrandLogo } from "@/components/finance/brand-logo";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -35,11 +36,12 @@ export default async function CreditCardStatementPage({
   const availableLimit = toNumber(card.limitAmount) - usedLimit;
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 px-5 py-6 md:px-8 md:py-8">
       <PageHeader
         eyebrow="Extrato de cartao"
         title={card.name}
         description={`${card.issuer} - fecha dia ${card.closingDay} - vence dia ${card.dueDay}`}
+        leading={<BrandLogo name={card.issuer} size={40} />}
         action={<Badge variant="secondary"><CreditCard /> {currency(usedLimit)}</Badge>}
       />
       <section className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -59,25 +61,27 @@ export default async function CreditCardStatementPage({
                   <TableHead>Conta</TableHead>
                   <TableHead>Divida</TableHead>
                   <TableHead>Parcela</TableHead>
-                  <TableHead>Valor</TableHead>
+                  <TableHead className="text-right">Valor</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {card.transactions.map((transaction) => (
                   <TableRow key={transaction.id}>
                     <TableCell>{shortDate(transaction.dueDate)}</TableCell>
-                    <TableCell><strong>{transaction.description}</strong></TableCell>
-                    <TableCell>{categoryLabel(transaction.category)}</TableCell>
-                    <TableCell>{transaction.account?.name ?? "-"}</TableCell>
-                    <TableCell>{transaction.debt?.description ?? "-"}</TableCell>
+                    <TableCell><strong className="font-medium">{transaction.description}</strong></TableCell>
+                    <TableCell className="text-muted-foreground">{categoryLabel(transaction.category)}</TableCell>
+                    <TableCell className="text-muted-foreground">{transaction.account?.name ?? "-"}</TableCell>
+                    <TableCell className="text-muted-foreground">{transaction.debt?.description ?? "-"}</TableCell>
                     <TableCell>{transaction.installmentNumber && transaction.totalInstallments ? `${transaction.installmentNumber}/${transaction.totalInstallments}` : "-"}</TableCell>
-                    <TableCell className="text-right font-semibold text-destructive tabular-nums">{currency(toNumber(transaction.amount))}</TableCell>
+                    <TableCell className="text-right">
+                      <Money tone="negative" value={currency(toNumber(transaction.amount))} />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           ) : (
-            <p>Nenhuma movimentacao encontrada.</p>
+            <EmptyState>Nenhuma movimentacao encontrada.</EmptyState>
           )}
         </SectionCard>
       </section>

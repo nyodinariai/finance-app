@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
 import { cookies } from "next/headers";
 import { AppSidebar } from "@/components/finance/app-sidebar";
-import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import "./globals.css";
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans"
+});
 
 export const metadata: Metadata = {
   title: "FinanceApp",
@@ -19,15 +24,14 @@ export default async function RootLayout({
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
 
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={geist.variable}>
       <body>
         <SidebarProvider defaultOpen={defaultOpen}>
           <AppSidebar />
-          <SidebarInset>
-            <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+          <SidebarInset className="bg-background">
+            <header className="flex h-12 shrink-0 items-center gap-3 px-4 md:px-6">
               <SidebarTrigger className="-ml-1" aria-label="Recolher ou expandir o menu" />
-              <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
-              <span className="text-sm font-medium">FinanceApp</span>
+              <span className="text-sm text-muted-foreground">FinanceApp</span>
             </header>
             <div className="flex flex-1 flex-col">{children}</div>
           </SidebarInset>

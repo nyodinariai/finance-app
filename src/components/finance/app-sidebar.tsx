@@ -57,12 +57,12 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="FinanceApp">
               <Link href="/">
-                <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
+                <span className="flex aspect-square size-8 items-center justify-center rounded-xl bg-sidebar-primary text-sm font-medium text-sidebar-primary-foreground">
                   F
                 </span>
                 <span className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">FinanceApp</span>
-                  <span className="truncate text-xs text-muted-foreground">Controle pessoal</span>
+                  <span className="truncate font-medium">FinanceApp</span>
+                  <span className="truncate text-xs text-muted-foreground">Financas pessoais</span>
                 </span>
               </Link>
             </SidebarMenuButton>
@@ -71,7 +71,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Modulos</SidebarGroupLabel>
+          <SidebarGroupLabel>Navegacao</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => {

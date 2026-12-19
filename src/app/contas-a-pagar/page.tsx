@@ -60,7 +60,7 @@ export default async function PayablesPage({
   ]);
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8 px-5 py-6 md:px-8 md:py-8">
       <PageHeader
         eyebrow="Contas a pagar"
         title="Contas a pagar"
