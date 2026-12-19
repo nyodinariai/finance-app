@@ -63,7 +63,7 @@ export default async function Home({
   const result = flow.income - flow.expenses;
 
   return (
-    <main className="main">
+    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
       <PageHeader
         eyebrow="Dashboard"
         title="Gestao de financas pessoais"
@@ -74,16 +74,16 @@ export default async function Home({
         <PeriodFilter action="/" selectedMonth={selectedMonth} selectedYear={selectedYear} />
       </SectionCard>
 
-      <section className="section grid grid-4">
+      <section className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard title="Receitas" value={currency(flow.income)} tone="positive" icon={<ArrowUpCircle size={16} />} />
         <MetricCard title="Despesas" value={currency(flow.expenses)} tone="negative" icon={<ArrowDownCircle size={16} />} />
         <MetricCard title="Resultado" value={currency(result)} tone={result >= 0 ? "positive" : "negative"} icon={<BadgeDollarSign size={16} />} />
         <MetricCard title="Patrimonio liquido" value={currency(sheet.equity)} icon={<PiggyBank size={16} />} />
       </section>
 
-      <section className="section grid grid-3">
+      <section className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <SectionCard title="Contas" description="Acesso rapido aos extratos das contas.">
-          <div className="stack">
+          <div className="grid gap-3">
             {accounts.map((account) => (
               <StatementLink
                 href={`/contas/${account.id}`}
@@ -96,7 +96,7 @@ export default async function Home({
           </div>
         </SectionCard>
         <SectionCard title="Cartoes" description="Exposicao atual por cartao.">
-          <div className="stack">
+          <div className="grid gap-3">
             {creditCards.map((card) => (
               <StatementLink
                 href={`/cartoes/${card.id}`}
@@ -109,7 +109,7 @@ export default async function Home({
           </div>
         </SectionCard>
         <SectionCard title="Dividas" description="Saldos devedores e extratos.">
-          <div className="stack">
+          <div className="grid gap-3">
             {debts.map((debt) => (
               <StatementLink
                 href={`/dividas/${debt.id}`}
@@ -122,6 +122,6 @@ export default async function Home({
           </div>
         </SectionCard>
       </section>
-    </main>
+    </div>
   );
 }

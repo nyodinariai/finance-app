@@ -55,14 +55,14 @@ export default async function ReportsPage({
   const result = flow.income - flow.expenses;
 
   return (
-    <main className="main">
+    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
       <PageHeader eyebrow="Relatorios" title="Balanco patrimonial e DRE pessoal" description="DRE por competencia e balanco patrimonial pela posicao atual." />
-      <div className="grid">
+      <div className="grid min-w-0 gap-4">
         <SectionCard title="Filtro da DRE" description="Filtra receitas e despesas pela data de competencia.">
           <PeriodFilter action="/relatorios" selectedMonth={selectedMonth} selectedYear={selectedYear} />
         </SectionCard>
       </div>
-      <div className="section grid grid-2">
+      <div className="mt-2 grid min-w-0 gap-4 md:grid-cols-2">
         <SectionCard title="Balanco patrimonial">
           <ReportLine label="Disponibilidades" value={sheet.cash} />
           <ReportLine label="Bens e direitos" value={sheet.assetsTotal} />
@@ -77,7 +77,7 @@ export default async function ReportsPage({
           <ReportLine label="Margem de poupanca" value={flow.income ? (result / flow.income) * 100 : 0} suffix="%" />
         </SectionCard>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -96,9 +96,9 @@ function ReportLine({
 }) {
   const formatted = suffix === "%" ? `${value.toFixed(1)}%` : currency(value);
   return (
-    <div className="statement-link">
+    <div className="flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors hover:bg-accent">
       <span>{label}</span>
-      <strong className={negative ? "money-negative" : value >= 0 ? "money-positive" : "money-negative"}>
+      <strong className={negative ? "text-right font-semibold text-destructive tabular-nums" : value >= 0 ? "text-right font-semibold text-emerald-600 tabular-nums" : "text-right font-semibold text-destructive tabular-nums"}>
         {strong ? formatted : formatted}
       </strong>
     </div>

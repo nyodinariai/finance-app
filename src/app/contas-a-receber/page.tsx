@@ -60,7 +60,7 @@ export default async function ReceivablesPage({
   ]);
 
   return (
-    <main className="main">
+    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
       <PageHeader
         eyebrow="Contas a receber"
         title="Contas a receber"
@@ -75,7 +75,7 @@ export default async function ReceivablesPage({
           />
         }
       />
-      <div className="grid">
+      <div className="grid min-w-0 gap-4">
         <SectionCard title="Filtro por periodo" description="Filtra abertas pelo vencimento e recebidas pela data de recebimento.">
           <PeriodFilter action="/contas-a-receber" selectedMonth={selectedMonth} selectedYear={selectedYear} />
         </SectionCard>
@@ -86,6 +86,6 @@ export default async function ReceivablesPage({
           <PaidTransactionsTable accounts={accounts} categories={categories} creditCards={creditCards} debts={debts} kind="receivable" transactions={paid} />
         </SectionCard>
       </div>
-    </main>
+    </div>
   );
 }

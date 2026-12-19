@@ -11,13 +11,13 @@ export default async function CategoriesPage() {
   ]);
 
   return (
-    <main className="main">
+    <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-6">
       <PageHeader
         eyebrow="Categorias"
         title="Categorias"
         description="Organize receitas e despesas em grupos e categorias."
         action={(
-          <div className="row-actions">
+          <div className="flex flex-wrap items-center gap-2">
             <CategoryGroupCreateDialog />
             <CategoryCreateDialog groups={groups} />
           </div>
@@ -26,6 +26,6 @@ export default async function CategoriesPage() {
       <SectionCard title="Grupos e categorias" description="A primeira linha indica o grupo; as linhas abaixo mostram as categorias vinculadas.">
         <CategoriesManager categories={categories} groups={groups} />
       </SectionCard>
-    </main>
+    </div>
   );
 }

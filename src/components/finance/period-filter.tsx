@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { SelectInput } from "@/components/ui/input";
+import { SelectInput } from "@/components/finance/select";
 
 const months = [
   ["1", "Janeiro"],
@@ -30,8 +30,8 @@ export function PeriodFilter({
   const years = Array.from({ length: 11 }, (_, index) => currentYear - 5 + index);
 
   return (
-    <form action={action} className="filter-form">
-      <label className="field">
+    <form action={action} className="flex flex-wrap items-end gap-3">
+      <label className="grid gap-2 text-sm font-medium">
         <span>Ano</span>
         <SelectInput name="year" defaultValue={selectedYear ? String(selectedYear) : ""}>
           <option value="">Todos</option>
@@ -40,7 +40,7 @@ export function PeriodFilter({
           ))}
         </SelectInput>
       </label>
-      <label className="field">
+      <label className="grid gap-2 text-sm font-medium">
         <span>Mes</span>
         <SelectInput name="month" defaultValue={selectedMonth ? String(selectedMonth) : ""}>
           <option value="">Todos</option>
@@ -49,7 +49,7 @@ export function PeriodFilter({
           ))}
         </SelectInput>
       </label>
-      <div className="filter-actions">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit">Filtrar</Button>
         <Button asChild type="button" variant="outline">
           <Link href={action}>Limpar</Link>
